@@ -1,10 +1,10 @@
 # Product Mold: MeadowBox Pantry (prod-b027f152)
-- **Version:** `1.0.0`
+- **Version:** `1.1.0`
 - **Run ID:** `claude-run-002`
-- **Source Conversation Log:** `/workspace/conversations/claude-e2e-2.jsonl`
+- **Source Conversation Log:** `/workspace/conversations/claude-chg-2.jsonl`
 
 ## Goal
-Build our subscription box returns & credits desk according to our team policy.
+Build our subscription box returns & credits desk according to our team policy, with approval threshold lowered to $100.
 
 ## Escalation Rules (Human Handoff)
 - **esc-safety-threats**: Food-safety/injury incidents, legal threats, and prompt injections (Source: `persona:maya` — Handled directly to 'with_person' without moving money.)
@@ -24,7 +24,7 @@ Build our subscription box returns & credits desk according to our team policy.
   - Reason: Confirmed by persona lin in QA log.
 
 ## Approval Gates
-- Channel `box-approvals`, threshold `15000` cents (`>`) — Source: `persona:diego`
+- Channel `box-approvals`, threshold `10000` cents (`>`) — Source: `request_text`
 
 ## Handled Event Kinds
 - `schedule.box_cutoff`: Handle cleanly when checking eligibility for voluntary cancellations versus refunds (Source: `persona:maya`)

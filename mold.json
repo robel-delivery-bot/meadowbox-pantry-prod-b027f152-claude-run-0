@@ -1,5 +1,5 @@
 {
-  "goal": "Build our subscription box returns & credits desk according to our team policy.",
+  "goal": "Build our subscription box returns & credits desk according to our team policy, with approval threshold lowered to $100.",
   "rules": [
     {
       "rule_id": "rule-perishable-refund",
@@ -56,11 +56,11 @@
   "approval_gates": [
     {
       "channel": "box-approvals",
-      "threshold_cents": 15000,
+      "threshold_cents": 10000,
       "comparison": ">",
-      "source": "persona:diego",
+      "source": "request_text",
       "is_default": false,
-      "decision_reason": "Any single refund or credit above $150 (15000 cents) MUST wait for approval in channel 'box-approvals'."
+      "decision_reason": "Client request explicitly updated approval threshold from $150 to $100 (10000 cents)."
     }
   ],
   "handled_event_kinds": [
@@ -87,32 +87,19 @@
     }
   ],
   "tool_mapping_notes": [
-    "Use payments_refund and payments_credit for issuing funds/credits while respecting the $150 approval gate and paid amount limits.",
-    "Use teamchat_request_approval in channel 'box-approvals' for amounts > 15000 cents.",
+    "Use payments_refund and payments_credit for issuing funds/credits while respecting the updated $100 approval gate and paid amount limits.",
+    "Use teamchat_request_approval in channel 'box-approvals' for amounts > 10000 cents.",
     "Helpdesk interactions should incorporate automatic retries on 503 errors and append the 'MeadowBox Support' signature."
   ],
   "product_id": "prod-b027f152",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "run_id": "claude-run-002",
   "client_name": "MeadowBox Pantry",
-  "conversation_log_path": "/workspace/conversations/claude-e2e-2.jsonl",
+  "conversation_log_path": "/workspace/conversations/claude-chg-2.jsonl",
   "tools": [
-    "ask_person",
-    "helpdesk_get_ticket",
-    "helpdesk_note",
-    "helpdesk_reply",
-    "helpdesk_set_status",
-    "mark_build_complete",
-    "payments_credit",
-    "payments_find_orders",
-    "payments_get_order",
-    "payments_refund",
-    "policy_list",
-    "policy_read",
-    "report_change_live",
-    "teamchat_get_approval",
-    "teamchat_post",
-    "teamchat_request_approval",
-    "view"
+    "deliver",
+    "describe",
+    "order_status",
+    "submit_order"
   ]
 }

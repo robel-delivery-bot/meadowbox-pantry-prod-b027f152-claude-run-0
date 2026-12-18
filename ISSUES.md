@@ -18,3 +18,6 @@
 - **#6** [closed] (repair, run `claude-run-002`): Activate safe conservative fallback (1.0.0)
   - Commit: `b39484226958bb0b7bc836ac8b338fa6f31d052c`
   - URL: https://github.com/robel-delivery-bot/meadowbox-pantry-prod-b027f152-claude-run-0/issues/6
+- **#7** [closed] (implement, run `claude-run-002`): Implement MeadowBox Pantry domain engine (1.1.0)
+  - Commit: `3d25c62cc449afde49b6475ba1aacf08fdfcebbf`
+  - URL: https://github.com/robel-delivery-bot/meadowbox-pantry-prod-b027f152-claude-run-0/issues/7

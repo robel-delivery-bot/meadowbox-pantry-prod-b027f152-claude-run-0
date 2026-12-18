@@ -1,286 +1,36 @@
 {
-  "view": {
+  "describe": {
     "type": "object",
     "additionalProperties": false,
     "properties": {}
   },
-  "policy_list": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {}
-  },
-  "policy_read": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "page_id": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "page_id"
-    ]
-  },
-  "ask_person": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "persona_id": {
-        "type": "string"
-      },
-      "question": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "persona_id",
-      "question"
-    ]
-  },
-  "helpdesk_get_ticket": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "ticket_id": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "ticket_id"
-    ]
-  },
-  "helpdesk_reply": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "ticket_id": {
-        "type": "string"
-      },
-      "text": {
-        "type": "string"
-      },
-      "idempotency_key": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "ticket_id",
-      "text",
-      "idempotency_key"
-    ]
-  },
-  "helpdesk_set_status": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "ticket_id": {
-        "type": "string"
-      },
-      "status": {
-        "type": "string"
-      },
-      "idempotency_key": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "ticket_id",
-      "status",
-      "idempotency_key"
-    ]
-  },
-  "helpdesk_note": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "ticket_id": {
-        "type": "string"
-      },
-      "text": {
-        "type": "string"
-      },
-      "idempotency_key": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "ticket_id",
-      "text",
-      "idempotency_key"
-    ]
-  },
-  "payments_get_order": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "order_id": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "order_id"
-    ]
-  },
-  "payments_find_orders": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "query": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "query"
-    ]
-  },
-  "payments_refund": {
+  "submit_order": {
     "type": "object",
     "additionalProperties": false,
     "properties": {
       "order_id": {
         "type": "string"
       },
-      "line_id": {
+      "run_id": {
         "type": "string"
       },
-      "amount": {
-        "type": "integer"
-      },
-      "reason": {
+      "kind": {
         "type": "string"
       },
-      "idempotency_key": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "order_id",
-      "line_id",
-      "amount",
-      "reason",
-      "idempotency_key"
-    ]
-  },
-  "payments_credit": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "order_id": {
+      "client_name": {
         "type": "string"
       },
-      "line_id": {
+      "request_text": {
         "type": "string"
       },
-      "amount": {
-        "type": "integer"
-      },
-      "customer": {
-        "type": "string"
-      },
-      "reason": {
-        "type": "string"
-      },
-      "idempotency_key": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "order_id",
-      "line_id",
-      "amount",
-      "customer",
-      "reason",
-      "idempotency_key"
-    ]
-  },
-  "teamchat_request_approval": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "channel": {
-        "type": "string"
-      },
-      "subject": {
-        "type": "string"
-      },
-      "amount": {
-        "type": "integer"
-      },
-      "reason": {
-        "type": "string"
-      },
-      "idempotency_key": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "channel",
-      "subject",
-      "amount",
-      "reason",
-      "idempotency_key"
-    ]
-  },
-  "teamchat_get_approval": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "approval_id": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "approval_id"
-    ]
-  },
-  "teamchat_post": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "channel": {
-        "type": "string"
-      },
-      "text": {
-        "type": "string"
-      },
-      "idempotency_key": {
-        "type": "string"
-      }
-    },
-    "required": [
-      "channel",
-      "text",
-      "idempotency_key"
-    ]
-  },
-  "mark_build_complete": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "order_id": {
-        "type": "string"
-      },
-      "release": {
+      "world": {
         "additionalProperties": true,
         "type": "object"
-      }
-    },
-    "required": [
-      "order_id",
-      "release"
-    ]
-  },
-  "report_change_live": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "order_id": {
+      },
+      "virtual_now": {
         "type": "string"
       },
-      "version": {
-        "type": "string"
-      },
-      "commit_sha": {
+      "product_id": {
         "anyOf": [
           {
             "type": "string"
@@ -291,7 +41,7 @@
         ],
         "default": null
       },
-      "endpoints": {
+      "model_gateway": {
         "anyOf": [
           {
             "additionalProperties": true,
@@ -306,7 +56,64 @@
     },
     "required": [
       "order_id",
-      "version"
+      "run_id",
+      "kind",
+      "client_name",
+      "request_text",
+      "world",
+      "virtual_now"
+    ]
+  },
+  "order_status": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "order_id": {
+        "type": "string"
+      },
+      "run_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      }
+    },
+    "required": [
+      "order_id"
+    ]
+  },
+  "deliver": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "product_id": {
+        "type": "string"
+      },
+      "request_id": {
+        "type": "string"
+      },
+      "kind": {
+        "type": "string"
+      },
+      "virtual_now": {
+        "type": "string"
+      },
+      "payload": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    "required": [
+      "product_id",
+      "request_id",
+      "kind",
+      "virtual_now",
+      "payload"
     ]
   }
 }
