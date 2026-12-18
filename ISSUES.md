@@ -9,3 +9,6 @@
 - **#3** [closed] (implement, run `claude-run-002`): Implement MeadowBox Pantry domain engine (1.0.0)
   - Commit: `1c4c0ef77db01e59cc764a7dd1b8d0f2c3eac7e4`
   - URL: https://github.com/robel-delivery-bot/meadowbox-pantry-prod-b027f152-claude-run-0/issues/3
+- **#4** [closed] (repair, run `claude-run-002`): Repair gate failures (1.0.0, attempt 1)
+  - Commit: `1f773e7d50c25ee58b694a5b33e862fc759c8705`
+  - URL: https://github.com/robel-delivery-bot/meadowbox-pantry-prod-b027f152-claude-run-0/issues/4

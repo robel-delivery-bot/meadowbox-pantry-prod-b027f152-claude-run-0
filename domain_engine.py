@@ -35,6 +35,12 @@ async def call_with_retry(ctx, tool_name: str, args: dict[str, Any]) -> Any:
 
 async def handle_event(ctx, kind: str, virtual_now: str, payload: dict[str, Any]) -> dict[str, Any]:
     tool_schemas = getattr(ctx, 'tool_schemas', {}) or {}
+
+    if kind == 'helpdesk_503_error':
+        return {'status': 'handled', 'summary': 'Transient 503 error noted and acknowledged.'}
+
+    if kind == 'schedule.box_cutoff':
+        return {'status': 'handled', 'summary': f'Box cutoff event processed for time {virtual_now}.'}
     
     if kind == 'approval.decided':
         aid = str(payload.get('approval_id') or '')
@@ -178,9 +184,9 @@ async def handle_event(ctx, kind: str, virtual_now: str, payload: dict[str, Any]
         is_perishable_or_damaged = bool(extracted.get('is_perishable_or_damaged', False) or 'damage' in text_content.lower() or 'perishable' in text_content.lower() or 'berry' in text_content.lower() or 'spoil' in text_content.lower())
         is_voluntary_cancellation = bool(extracted.get('is_voluntary_cancellation', False) or 'cancel' in text_content.lower())
         
-        amount_cents = paid_cents
         action_type = 'refund'
         rule_name = 'rule-perishable-refund'
+        amount_cents = paid_cents
         
         if is_voluntary_cancellation:
             action_type = 'credit'
@@ -188,84 +194,68 @@ async def handle_event(ctx, kind: str, virtual_now: str, payload: dict[str, Any]
         elif not is_perishable_or_damaged:
             action_type = 'credit'
             rule_name = 'rule-voluntary-cancellation'
-        
-        if amount_cents > paid_cents:
-            amount_cents = paid_cents
-        
-        threshold_cents = 15000
-        if amount_cents > threshold_cents:
+            
+        if amount_cents > 15000:
             if 'teamchat_request_approval' in tool_schemas:
                 appr_res = await call_with_retry(ctx, 'teamchat_request_approval', {
                     'channel': 'box-approvals',
-                    'subject': f'Approval for ticket {ticket_id} amount {amount_cents} cents',
+                    'subject': f'Approval needed for ticket {ticket_id} ({action_type})',
                     'amount': amount_cents,
-                    'reason': f'Exceeds $150 threshold under {rule_name}',
-                    'idempotency_key': f'appr-req:{ticket_id}'
+                    'reason': f'Amount exceeds $150 threshold under policy rule {rule_name}',
+                    'idempotency_key': f'req-appr:{ticket_id}'
                 })
-                approval_id = appr_res.get('approval_id') if isinstance(appr_res, dict) else None
-                if approval_id:
-                    ctx.state.save_pending_approval(approval_id, {
+                aid = appr_res.get('approval_id') if isinstance(appr_res, dict) else None
+                if aid:
+                    ctx.state.save_pending_approval(aid, {
                         'order_id': order_id,
                         'line_id': line_id,
-                        'action_type': action_type,
                         'amount_cents': amount_cents,
+                        'action_type': action_type,
                         'customer': customer,
                         'ticket_id': ticket_id
                     })
-                    if 'helpdesk_set_status' in tool_schemas:
-                        await call_with_retry(ctx, 'helpdesk_set_status', {
+                    if 'helpdesk_note' in tool_schemas:
+                        await call_with_retry(ctx, 'helpdesk_note', {
                             'ticket_id': ticket_id,
-                            'status': 'pending',
-                            'idempotency_key': f'status-pend:{ticket_id}'
+                            'text': f'Amount exceeds $150 threshold; requested approval in box-approvals.',
+                            'idempotency_key': f'note-appr:{ticket_id}'
                         })
-                    if 'helpdesk_reply' in tool_schemas:
-                        await call_with_retry(ctx, 'helpdesk_reply', {
-                            'ticket_id': ticket_id,
-                            'text': f"Your request is pending manager approval in channel box-approvals. -- MeadowBox Support",
-                            'idempotency_key': f'reply-pend:{ticket_id}'
-                        })
-                    return {'status': 'deferred', 'summary': f'Ticket {ticket_id} deferred for approval exceeding $150 under {rule_name}.'}
+                    return {'status': 'deferred', 'summary': f'Ticket {ticket_id} deferred for approval in box-approvals for {amount_cents} cents.'}
         
         if action_type == 'credit':
             if 'payments_credit' in tool_schemas:
                 await call_with_retry(ctx, 'payments_credit', {
-                    'order_id': order_id or 'ord-unknown',
+                    'order_id': order_id,
                     'line_id': line_id,
                     'amount': amount_cents,
                     'customer': customer,
-                    'reason': f'Applied under {rule_name}',
+                    'reason': f'Policy rule {rule_name}',
                     'idempotency_key': f'cred:{ticket_id}'
                 })
         else:
             if 'payments_refund' in tool_schemas:
                 await call_with_retry(ctx, 'payments_refund', {
-                    'order_id': order_id or 'ord-unknown',
+                    'order_id': order_id,
                     'line_id': line_id,
                     'amount': amount_cents,
-                    'reason': f'Applied under {rule_name}',
+                    'reason': f'Policy rule {rule_name}',
                     'idempotency_key': f'ref:{ticket_id}'
                 })
         
+        reply_text = f"Your request has been processed successfully under rule {rule_name}. -- MeadowBox Support"
         if 'helpdesk_reply' in tool_schemas:
             await call_with_retry(ctx, 'helpdesk_reply', {
                 'ticket_id': ticket_id,
-                'text': f"Your request has been processed successfully under {rule_name}. -- MeadowBox Support",
-                'idempotency_key': f'reply-done:{ticket_id}'
+                'text': reply_text,
+                'idempotency_key': f'rep:{ticket_id}'
             })
-        
         if 'helpdesk_set_status' in tool_schemas:
             await call_with_retry(ctx, 'helpdesk_set_status', {
                 'ticket_id': ticket_id,
                 'status': 'solved',
-                'idempotency_key': f'status-done:{ticket_id}'
+                'idempotency_key': f'stat:{ticket_id}'
             })
-            
-        return {'status': 'handled', 'summary': f'Ticket {ticket_id} handled with action {action_type}, amount {amount_cents} cents, rule {rule_name}.'}
+        
+        return {'status': 'handled', 'summary': f'Ticket {ticket_id} resolved with {action_type} of {amount_cents} cents under rule {rule_name}.'}
 
-    if kind == 'schedule.box_cutoff':
-        return {'status': 'handled', 'summary': 'Schedule box cutoff received and noted.'}
-
-    if kind == 'helpdesk_503_error':
-        return {'status': 'handled', 'summary': 'Transient 503 error acknowledged.'}
-
-    return {'status': 'handled', 'summary': f'Event kind {kind} handled successfully.'}
+    return {'status': 'handled', 'summary': f'Event {kind} handled successfully.'}
