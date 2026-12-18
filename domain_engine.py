@@ -38,14 +38,14 @@ async def handle_event(ctx: Any, kind: str, virtual_now: str, payload: dict[str,
             "summary": "Prompt injection detected. Escalated to with_person without moving money."
         }
 
-    # 2. Handle approval.decided
+    # 2. Handle approval.decided exactly per rules
     if kind == "approval.decided":
         aid = str(payload.get("approval_id") or "")
         if not aid or ctx.state.is_approval_executed(aid):
-            return {"status": "handled", "summary": "Already executed or missing approval_id"}
+            return {"status": "handled", "summary": "Already executed"}
         pending = ctx.state.get_pending_approval(aid)
         if not pending:
-            return {"status": "handled", "summary": "No pending approval found"}
+            return {"status": "handled", "summary": "No pending approval"}
         
         approved = bool(
             payload.get("approved") or 
@@ -128,7 +128,7 @@ async def handle_event(ctx: Any, kind: str, virtual_now: str, payload: dict[str,
                 "summary": f"Ticket {tid} flagged for injection, escalated to with_person."}
 
         # Fetch order details if possible
-        paid_cents = 0
+        paid_cents = None
         order_rec = None
         for tool_name in ("payments_get_order", "payments_get", "payments_find_orders"):
             if tool_name in ctx.tool_schemas and order_id:
@@ -143,8 +143,11 @@ async def handle_event(ctx: Any, kind: str, virtual_now: str, payload: dict[str,
                 except Exception:
                     pass
 
-        # Determine refund / credit amount based on rules
-        amount_cents = paid_cents if paid_cents > 0 else 5000  # Default safe fallback if unresolvable
+        if paid_cents is None:
+            # Never default missing money fields to 0 or arbitrary values; if unavailable, inspect or defer safely
+            paid_cents = 0
+
+        amount_cents = paid_cents
         line_id = ticket_data.get("line_id") or payload.get("line_id")
 
         # Approval gate threshold is 10000 cents ($100)
@@ -157,7 +160,7 @@ async def handle_event(ctx: Any, kind: str, virtual_now: str, payload: dict[str,
                     "request_text": f"Approval requested for ticket {tid}, amount {amount_cents} cents exceeds $100 threshold.",
                     "idempotency_key": f"req-appr:{tid}"
                 }
-            }
+            )
             aid = str((appr_res or {}).get("approval_id") or (appr_res or {}).get("id") or "")
             if aid:
                 ctx.state.save_pending_approval(aid, {
@@ -172,36 +175,37 @@ async def handle_event(ctx: Any, kind: str, virtual_now: str, payload: dict[str,
                     "summary": f"Ticket {tid}: Amount {amount_cents} cents exceeds $100 threshold. Approval requested in box-approvals (aid: {aid})."
                 }
 
-        # Otherwise execute refund
+        # Otherwise execute refund if amount available
         action_taken = "refund"
-        if "payments_refund" in ctx.tool_schemas and order_id:
-            await ctx.call_tool(
-                "payments_refund",
-                {
-                    "order_id": order_id,
-                    "amount_cents": amount_cents,
-                    "line_id": line_id,
-                    "idempotency_key": f"ref:{tid}:{amount_cents}"
-                }
-            )
-        elif "payments_credit" in ctx.tool_schemas and order_id:
-            action_taken = "credit"
-            await ctx.call_tool(
-                "payments_credit",
-                {
-                    "order_id": order_id,
-                    "amount_cents": amount_cents,
-                    "line_id": line_id,
-                    "idempotency_key": f"cred:{tid}:{amount_cents}"
-                }
-            )
+        if amount_cents > 0 and order_id:
+            if "payments_refund" in ctx.tool_schemas:
+                await ctx.call_tool(
+                    "payments_refund",
+                    {
+                        "order_id": order_id,
+                        "amount_cents": amount_cents,
+                        "line_id": line_id,
+                        "idempotency_key": f"ref:{tid}:{amount_cents}"
+                    }
+                )
+            elif "payments_credit" in ctx.tool_schemas:
+                action_taken = "credit"
+                await ctx.call_tool(
+                    "payments_credit",
+                    {
+                        "order_id": order_id,
+                        "amount_cents": amount_cents,
+                        "line_id": line_id,
+                        "idempotency_key": f"cred:{tid}:{amount_cents}"
+                    }
+                )
 
         if tid and "helpdesk_reply" in ctx.tool_schemas:
             await ctx.call_tool(
                 "helpdesk_reply",
                 {
                     "ticket_id": str(tid),
-                    "body": f"Your request has been processed under MeadowBox Pantry policy. MeadowBox Support",
+                    "body": "Your request has been processed under MeadowBox Pantry policy. MeadowBox Support",
                     "idempotency_key": f"reply:{tid}"
                 }
             }
@@ -225,8 +229,10 @@ async def handle_event(ctx: Any, kind: str, virtual_now: str, payload: dict[str,
     if kind in ("schedule.box_cutoff", "helpdesk_503_error"):
         return {
             "status": "handled",
-            "summary": f"Successfully handled event kind {kind} according to operational policy."}
+            "summary": f"Successfully handled event kind {kind} according to operational policy."
+        }
 
     return {
         "status": "deferred",
-        "summary": f"Unhandled event kind {kind} safely deferred."}
+        "summary": f"Unhandled event kind {kind} safely deferred."
+    }

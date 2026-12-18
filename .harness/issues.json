@@ -82,5 +82,17 @@
     "created_at": "2026-12-18T14:01:48.250374+00:00",
     "closed_at": "2026-12-18T14:02:45.104375+00:00",
     "commit_sha": "3d25c62cc449afde49b6475ba1aacf08fdfcebbf"
+  },
+  {
+    "issue_number": 8,
+    "title": "Repair gate failures (1.1.0, attempt 1)",
+    "body": "Failed IDs: ['static_hygiene']\nSummary: SyntaxError at line 160: closing parenthesis '}' does not match opening parenthesis '(' on line 153",
+    "stage": "repair",
+    "run_id": "claude-run-002",
+    "status": "closed",
+    "url": "https://github.com/robel-delivery-bot/meadowbox-pantry-prod-b027f152-claude-run-0/issues/8",
+    "created_at": "2026-12-18T14:03:17.680796+00:00",
+    "closed_at": "2026-12-18T14:03:39.205155+00:00",
+    "commit_sha": "827a07d2045ee4582bf4d7c9923115694d44ae85"
   }
 ]
