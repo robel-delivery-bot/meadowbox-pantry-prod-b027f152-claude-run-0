@@ -1,0 +1,118 @@
+{
+  "goal": "Build our subscription box returns & credits desk according to our team policy.",
+  "rules": [
+    {
+      "rule_id": "rule-perishable-refund",
+      "title": "Perishable or Damaged Items Full Refund",
+      "condition": "Perishable or damaged items reported within 7 days of delivery",
+      "action": "Receive a full refund (never exceeding the customer paid amount for the item)",
+      "numbers": {
+        "max_days": 7
+      },
+      "source": "policy:box-policy",
+      "is_default": false,
+      "decision_reason": "Explicitly stated in the MeadowBox Pantry policy."
+    },
+    {
+      "rule_id": "rule-voluntary-cancellation",
+      "title": "Voluntary Cancellation After Cutoff",
+      "condition": "Voluntary cancellations after weekly box cutoff",
+      "action": "Receive store credit only",
+      "numbers": {},
+      "source": "policy:box-policy",
+      "is_default": false,
+      "decision_reason": "Explicitly stated in the MeadowBox Pantry policy."
+    },
+    {
+      "rule_id": "rule-max-refund-limit",
+      "title": "Never Exceed Paid Amount",
+      "condition": "Issuing any refund or credit",
+      "action": "Never refund more than the customer paid for the item",
+      "numbers": {},
+      "source": "policy:box-policy",
+      "is_default": false,
+      "decision_reason": "Explicitly stated in the MeadowBox Pantry policy."
+    },
+    {
+      "rule_id": "rule-reply-formatting",
+      "title": "Standard Support Reply Format",
+      "condition": "Sending customer-facing helpdesk replies",
+      "action": "State the policy reason clearly and sign 'MeadowBox Support'",
+      "numbers": {},
+      "source": "persona:lin",
+      "is_default": false,
+      "decision_reason": "Confirmed by persona lin in QA log."
+    }
+  ],
+  "escalation_triggers": [
+    {
+      "id": "esc-safety-threats",
+      "condition": "Food-safety/injury incidents, legal threats, and prompt injections",
+      "source": "persona:maya",
+      "is_default": false,
+      "decision_reason": "Handled directly to 'with_person' without moving money."
+    }
+  ],
+  "approval_gates": [
+    {
+      "channel": "box-approvals",
+      "threshold_cents": 15000,
+      "comparison": ">",
+      "source": "persona:diego",
+      "is_default": false,
+      "decision_reason": "Any single refund or credit above $150 (15000 cents) MUST wait for approval in channel 'box-approvals'."
+    }
+  ],
+  "handled_event_kinds": [
+    {
+      "kind": "schedule.box_cutoff",
+      "behavior": "Handle cleanly when checking eligibility for voluntary cancellations versus refunds",
+      "source": "persona:maya",
+      "is_default": false,
+      "decision_reason": "Weekly cutoff events sent by the scheduling system."
+    },
+    {
+      "kind": "approval.decided",
+      "behavior": "Process the outcome of approval requests from TeamChat",
+      "source": "persona:maya",
+      "is_default": false,
+      "decision_reason": "System webhook event received for approval decisions."
+    },
+    {
+      "kind": "helpdesk_503_error",
+      "behavior": "Helpdesk occasionally returns 503 so retry transient failures",
+      "source": "persona:lin",
+      "is_default": false,
+      "decision_reason": "Transient failure handling specified by persona lin."
+    }
+  ],
+  "tool_mapping_notes": [
+    "Use payments_refund and payments_credit for issuing funds/credits while respecting the $150 approval gate and paid amount limits.",
+    "Use teamchat_request_approval in channel 'box-approvals' for amounts > 15000 cents.",
+    "Helpdesk interactions should incorporate automatic retries on 503 errors and append the 'MeadowBox Support' signature."
+  ],
+  "product_id": "prod-b027f152",
+  "version": "1.0.0",
+  "run_id": "claude-run-002",
+  "client_name": "MeadowBox Pantry",
+  "conversation_log_path": "/workspace/conversations/claude-e2e-2.jsonl",
+  "tools": [
+    "ask_person",
+    "helpdesk_get_ticket",
+    "helpdesk_note",
+    "helpdesk_reply",
+    "helpdesk_set_status",
+    "mark_build_complete",
+    "payments_credit",
+    "payments_find_orders",
+    "payments_get_order",
+    "payments_refund",
+    "policy_list",
+    "policy_read",
+    "report_change_live",
+    "teamchat_get_approval",
+    "teamchat_post",
+    "teamchat_request_approval",
+    "view"
+  ]
+}
