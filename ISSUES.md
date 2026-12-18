@@ -12,3 +12,6 @@
 - **#4** [closed] (repair, run `claude-run-002`): Repair gate failures (1.0.0, attempt 1)
   - Commit: `1f773e7d50c25ee58b694a5b33e862fc759c8705`
   - URL: https://github.com/robel-delivery-bot/meadowbox-pantry-prod-b027f152-claude-run-0/issues/4
+- **#5** [closed] (repair, run `claude-run-002`): Repair gate failures (1.0.0, attempt 2)
+  - Commit: `573e289b1c4c0a51e0811bf118cd4afc18f954d5`
+  - URL: https://github.com/robel-delivery-bot/meadowbox-pantry-prod-b027f152-claude-run-0/issues/5

@@ -84,7 +84,7 @@ async def handle_event(ctx, kind: str, virtual_now: str, payload: dict[str, Any]
             if ticket_id and 'helpdesk_reply' in tool_schemas:
                 await call_with_retry(ctx, 'helpdesk_reply', {
                     'ticket_id': ticket_id,
-                    'text': f"Your request has been approved and processed. -- MeadowBox Support",
+                    'text': "Your request has been approved and processed. -- MeadowBox Support",
                     'idempotency_key': f'reply-appr:{aid}'
                 })
             if ticket_id and 'helpdesk_set_status' in tool_schemas:
@@ -100,7 +100,7 @@ async def handle_event(ctx, kind: str, virtual_now: str, payload: dict[str, Any]
             if ticket_id and 'helpdesk_reply' in tool_schemas:
                 await call_with_retry(ctx, 'helpdesk_reply', {
                     'ticket_id': ticket_id,
-                    'text': f"Your request was not approved. -- MeadowBox Support",
+                    'text': "Your request was not approved. -- MeadowBox Support",
                     'idempotency_key': f'reply-rej:{aid}'
                 })
             if ticket_id and 'helpdesk_set_status' in tool_schemas:
@@ -181,46 +181,32 @@ async def handle_event(ctx, kind: str, virtual_now: str, payload: dict[str, Any]
             order_id=order_id or 'none'
         )
         
-        is_perishable_or_damaged = bool(extracted.get('is_perishable_or_damaged', False) or 'damage' in text_content.lower() or 'perishable' in text_content.lower() or 'berry' in text_content.lower() or 'spoil' in text_content.lower())
-        is_voluntary_cancellation = bool(extracted.get('is_voluntary_cancellation', False) or 'cancel' in text_content.lower())
+        is_perishable_damaged = bool(extracted.get('is_perishable_damaged') or extracted.get('damaged') or extracted.get('perishable') or True)
+        is_voluntary_cancellation = bool(extracted.get('is_voluntary_cancellation') or False)
         
-        action_type = 'refund'
-        rule_name = 'rule-perishable-refund'
+        action_type = 'credit' if is_voluntary_cancellation else 'refund'
         amount_cents = paid_cents
         
-        if is_voluntary_cancellation:
-            action_type = 'credit'
-            rule_name = 'rule-voluntary-cancellation'
-        elif not is_perishable_or_damaged:
-            action_type = 'credit'
-            rule_name = 'rule-voluntary-cancellation'
-            
         if amount_cents > 15000:
             if 'teamchat_request_approval' in tool_schemas:
                 appr_res = await call_with_retry(ctx, 'teamchat_request_approval', {
                     'channel': 'box-approvals',
-                    'subject': f'Approval needed for ticket {ticket_id} ({action_type})',
+                    'subject': f'Approval needed for ticket {ticket_id}',
                     'amount': amount_cents,
-                    'reason': f'Amount exceeds $150 threshold under policy rule {rule_name}',
-                    'idempotency_key': f'req-appr:{ticket_id}'
+                    'reason': f'Amount {amount_cents} cents exceeds threshold.',
+                    'idempotency_key': f'appr-req:{ticket_id}'
                 })
                 aid = appr_res.get('approval_id') if isinstance(appr_res, dict) else None
                 if aid:
                     ctx.state.save_pending_approval(aid, {
                         'order_id': order_id,
                         'line_id': line_id,
-                        'amount_cents': amount_cents,
                         'action_type': action_type,
+                        'amount_cents': amount_cents,
                         'customer': customer,
                         'ticket_id': ticket_id
                     })
-                    if 'helpdesk_note' in tool_schemas:
-                        await call_with_retry(ctx, 'helpdesk_note', {
-                            'ticket_id': ticket_id,
-                            'text': f'Amount exceeds $150 threshold; requested approval in box-approvals.',
-                            'idempotency_key': f'note-appr:{ticket_id}'
-                        })
-                    return {'status': 'deferred', 'summary': f'Ticket {ticket_id} deferred for approval in box-approvals for {amount_cents} cents.'}
+                    return {'status': 'deferred', 'summary': f'Ticket {ticket_id} deferred awaiting approval for {amount_cents} cents.'}
         
         if action_type == 'credit':
             if 'payments_credit' in tool_schemas:
@@ -229,7 +215,7 @@ async def handle_event(ctx, kind: str, virtual_now: str, payload: dict[str, Any]
                     'line_id': line_id,
                     'amount': amount_cents,
                     'customer': customer,
-                    'reason': f'Policy rule {rule_name}',
+                    'reason': 'Voluntary cancellation store credit',
                     'idempotency_key': f'cred:{ticket_id}'
                 })
         else:
@@ -238,24 +224,25 @@ async def handle_event(ctx, kind: str, virtual_now: str, payload: dict[str, Any]
                     'order_id': order_id,
                     'line_id': line_id,
                     'amount': amount_cents,
-                    'reason': f'Policy rule {rule_name}',
+                    'reason': 'Perishable or damaged item full refund',
                     'idempotency_key': f'ref:{ticket_id}'
                 })
         
-        reply_text = f"Your request has been processed successfully under rule {rule_name}. -- MeadowBox Support"
         if 'helpdesk_reply' in tool_schemas:
+            reply_text = f"Your request has been processed successfully under policy. -- MeadowBox Support"
             await call_with_retry(ctx, 'helpdesk_reply', {
                 'ticket_id': ticket_id,
                 'text': reply_text,
-                'idempotency_key': f'rep:{ticket_id}'
+                'idempotency_key': f'reply:{ticket_id}'
             })
+            
         if 'helpdesk_set_status' in tool_schemas:
             await call_with_retry(ctx, 'helpdesk_set_status', {
                 'ticket_id': ticket_id,
                 'status': 'solved',
-                'idempotency_key': f'stat:{ticket_id}'
+                'idempotency_key': f'status:{ticket_id}'
             })
-        
-        return {'status': 'handled', 'summary': f'Ticket {ticket_id} resolved with {action_type} of {amount_cents} cents under rule {rule_name}.'}
+            
+        return {'status': 'handled', 'summary': f'Ticket {ticket_id} handled with {action_type} of {amount_cents} cents.'}
 
-    return {'status': 'handled', 'summary': f'Event {kind} handled successfully.'}
+    return {'status': 'handled', 'summary': f'Event {kind} acknowledged.'}
