@@ -10,5 +10,17 @@
     "created_at": "2026-12-18T13:55:21.453995+00:00",
     "closed_at": "2026-12-18T13:55:21.501640+00:00",
     "commit_sha": "1a865ca6239e4d5d2e16a7757ff364db6608fa7f"
+  },
+  {
+    "issue_number": 2,
+    "title": "Plan deterministic engine & safety checks (1.0.0)",
+    "body": "Separate deterministic app_shell + product_state.db from generated domain_engine.py.",
+    "stage": "plan",
+    "run_id": "claude-run-002",
+    "status": "closed",
+    "url": "https://github.com/robel-delivery-bot/meadowbox-pantry-prod-b027f152-claude-run-0/issues/2",
+    "created_at": "2026-12-18T13:55:32.065926+00:00",
+    "closed_at": "2026-12-18T13:55:32.110093+00:00",
+    "commit_sha": "fc1f1c3dc91a2dc3300ad164ff71287dd76124e1"
   }
 ]
