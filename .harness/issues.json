@@ -106,5 +106,17 @@
     "created_at": "2026-12-18T14:04:22.163166+00:00",
     "closed_at": "2026-12-18T14:05:58.950783+00:00",
     "commit_sha": "542650b9720547390700bd4478977a677a228e46"
+  },
+  {
+    "issue_number": 10,
+    "title": "Activate safe conservative fallback (1.1.0)",
+    "body": "Gate rejected candidate (['static_hygiene']); deploying safe non-paying fallback.",
+    "stage": "repair",
+    "run_id": "claude-run-002",
+    "status": "closed",
+    "url": "https://github.com/robel-delivery-bot/meadowbox-pantry-prod-b027f152-claude-run-0/issues/10",
+    "created_at": "2026-12-18T14:06:27.782626+00:00",
+    "closed_at": "2026-12-18T14:06:27.823974+00:00",
+    "commit_sha": "592ffee74268b81e947c4c9ea15f6680a726552c"
   }
 ]

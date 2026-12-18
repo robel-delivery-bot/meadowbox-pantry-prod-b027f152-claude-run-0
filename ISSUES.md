@@ -27,3 +27,6 @@
 - **#9** [closed] (repair, run `claude-run-002`): Repair gate failures (1.1.0, attempt 2)
   - Commit: `542650b9720547390700bd4478977a677a228e46`
   - URL: https://github.com/robel-delivery-bot/meadowbox-pantry-prod-b027f152-claude-run-0/issues/9
+- **#10** [closed] (repair, run `claude-run-002`): Activate safe conservative fallback (1.1.0)
+  - Commit: `592ffee74268b81e947c4c9ea15f6680a726552c`
+  - URL: https://github.com/robel-delivery-bot/meadowbox-pantry-prod-b027f152-claude-run-0/issues/10
